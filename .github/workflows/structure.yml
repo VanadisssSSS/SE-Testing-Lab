@@ -18,3 +18,15 @@ jobs:
         run: python3 -B -m unittest discover -s deploy/tests -v
       - name: Check build helper syntax
         run: bash -n deploy/build-backend.sh
+      - name: Test command evidence capture
+        run: python3 -B -m unittest discover -s records/tests -v
+      - name: Check PowerShell deployment syntax
+        shell: pwsh
+        run: |
+          foreach ($script in @('deploy/environment.ps1', 'app/script/xinfra.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path (Get-Location) $script), [ref]$tokens, [ref]$errors)
+            if ($errors.Count) { $errors | Out-String | Write-Host; exit 1 }
+          }
