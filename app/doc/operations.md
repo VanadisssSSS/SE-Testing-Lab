@@ -35,6 +35,12 @@ adds the rest. The container equivalent is `script/xcontainers.sh up`, and the
 backing services come from `script/xinfra.sh up`. Only one of the two application
 modes may run at a time — they share host ports and the same database.
 
+For the course Docker deployment, `deploy/environment.ps1 infra` publishes the
+backing-service ports on `127.0.0.1`. Containers communicate over the internal
+Docker network. The PowerShell infrastructure entry waits for the services to be
+ready before running the Cassandra keyspace initializer and checking its exit
+status. Repeating startup preserves the existing data volumes.
+
 ## Smoke and downlink checks
 `script/deploy/smoke.sh` asserts the running topology. Two optional flows create
 fixtures on demand and can be added to the same run:

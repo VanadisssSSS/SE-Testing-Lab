@@ -1,7 +1,8 @@
 ﻿param(
- [Parameter(Mandatory=$true)][ValidateSet('prepare','image','dependencies','sync','build','infra','initialize','up','check','stop')][string]$Action,
+ [Parameter(Mandatory=$true)][ValidateSet('preflight','prepare','image','dependencies','sync','build','infra','initialize','up','check','stop')][string]$Action,
  [string]$ProxyUrl = '',
- [ValidatePattern('^[a-z][a-z0-9_]{0,62}$')][string]$Database = 'sconnect'
+ [ValidatePattern('^[a-z][a-z0-9_]{0,62}$')][string]$Database = 'sconnect',
+ [string]$PythonExecutable = ''
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
@@ -11,15 +12,39 @@ function Invoke-Docker {
  & docker @args
  if ($LASTEXITCODE -ne 0) { throw "Docker command failed ($LASTEXITCODE). Stop and inspect output." }
 }
+function Invoke-ProjectPython {
+ if ($PythonExecutable) {
+  & $PythonExecutable @args
+ } elseif (Get-Command python -CommandType Application -ErrorAction SilentlyContinue) {
+  & python @args
+ } elseif (Get-Command py -CommandType Application -ErrorAction SilentlyContinue) {
+  & py -3 @args
+ } else {
+  throw 'Python 3.10 or newer is required. Install Python or pass -PythonExecutable.'
+ }
+ if ($LASTEXITCODE -ne 0) { throw "Python command failed ($LASTEXITCODE)." }
+}
 $oldHttp=$env:HTTP_PROXY; $oldHttps=$env:HTTPS_PROXY
+$oldInfraPublishPrefix=$env:INFRA_PUBLISH_PREFIX
 try {
  if ($ProxyUrl) { $env:HTTP_PROXY=$ProxyUrl; $env:HTTPS_PROXY=$ProxyUrl }
  switch ($Action) {
+  preflight {
+   Write-Host "OS: $([Environment]::OSVersion.Version); PowerShell: $($PSVersionTable.PSVersion)"
+   Invoke-ProjectPython -c 'import sys; print(sys.version.split()[0]); sys.exit(0 if sys.version_info >= (3, 10) else "Python 3.10 or newer is required")'
+   if (-not (Get-Command docker -CommandType Application -ErrorAction SilentlyContinue)) {
+    throw 'Docker CLI was not found. Install Docker Desktop and open a new terminal.'
+   }
+   Invoke-Docker compose version
+   Invoke-Docker context show
+   $engine = Invoke-Docker version --format '{{.Server.Version}} {{.Server.Os}}'
+   if ($engine -notmatch '^\S+ linux$') { throw 'Docker must be running in Linux container mode.' }
+   Write-Host "Docker Engine: $engine"
+  }
   prepare {
    $pythonArgs=@((Join-Path $PSScriptRoot 'prepare.py'),'--database',$Database)
    if ($ProxyUrl) { $pythonArgs+=@('--proxy-url',$ProxyUrl) }
-   & python @pythonArgs
-   if ($LASTEXITCODE -ne 0) { throw 'Local preparation failed' }
+   Invoke-ProjectPython @pythonArgs
   }
   image { Invoke-Docker compose -f $build build builder }
   dependencies { Invoke-Docker compose -f $build run --rm builder bash -lc 'cd deliverable/webconsole/src && pnpm install --frozen-lockfile --registry https://registry.npmjs.org' }
@@ -36,6 +61,7 @@ try {
    Invoke-Docker compose -f $build run --rm -v deploy_backend-source:/buildroot -v "${settings}:/root/.m2/settings.xml:ro" -v "${PSScriptRoot}:/tools:ro" builder bash /tools/build-backend.sh
   }
   infra {
+   $env:INFRA_PUBLISH_PREFIX='127.0.0.1:'
    & pwsh -NoProfile -File (Join-Path $repo 'app/script/xinfra.ps1') up
    if ($LASTEXITCODE -ne 0) { throw 'Infrastructure startup failed' }
    foreach ($name in @('sconnect-postgres-1','sconnect-redis-1','sconnect-zookeeper-1','sconnect-cassandra-1','sconnect-kafka-1-1','sconnect-kafka-2-1','sconnect-kafka-3-1','sconnect-mailpit-1')) {
@@ -69,4 +95,7 @@ try {
   }
   stop { Invoke-Docker compose -f $core stop core console }
  }
-} finally { $env:HTTP_PROXY=$oldHttp; $env:HTTPS_PROXY=$oldHttps }
+} finally {
+ $env:HTTP_PROXY=$oldHttp; $env:HTTPS_PROXY=$oldHttps
+ $env:INFRA_PUBLISH_PREFIX=$oldInfraPublishPrefix
+}

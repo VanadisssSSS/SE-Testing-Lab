@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-13 (course Docker deployment)
+
+- Bound published infrastructure ports to loopback when using the course
+  deployment entry point. The PowerShell startup now checks the Cassandra
+  initializer separately from the running services so repeat startup succeeds
+  after the one-shot job exits normally.
+
 ## 2026-11-26 (source release archive and clean-build entry point)
 
 - Added `script/release-package.sh` (and the PowerShell counterpart) with

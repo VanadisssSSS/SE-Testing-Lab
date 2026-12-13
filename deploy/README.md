@@ -8,6 +8,16 @@
 
 以下命令均在仓库根目录执行，一步成功后再进行下一步。首次依赖下载和编译可能较久，不保证固定完成时间。
 
+### 0. 检查部署环境
+
+```powershell
+pwsh -File deploy/environment.ps1 preflight
+```
+
+预检输出 Python、PowerShell、Docker Compose 版本、当前 Docker context 和 Linux 引擎版本。确认 context 指向本机测试引擎。复现和非功能测试另外记录 Docker 的 CPU 与内存分配。找不到 Docker 命令时，安装 Docker Desktop 后打开新终端；找得到命令但连不上服务时，先确认 Docker Desktop 已启动。
+
+脚本优先使用 `python`，找不到时使用 Windows 的 `py -3`。如果终端识别到商店别名或选错 Python，可在 `preflight` 和 `prepare` 中显式指定 `-PythonExecutable 'C:\path\to\python.exe'`。
+
 ### 1. 生成本机配置
 
 ```powershell
@@ -53,7 +63,7 @@ pwsh -File deploy/environment.ps1 infra
 pwsh -File deploy/environment.ps1 initialize
 ```
 
-infra调用原版xinfra.ps1，不删除已有卷。initialize会检查数据库public schema是否为空；非空即拒绝，不自动重置。安装失败后保留日志和数据库现场，不直接重复执行。
+infra调用xinfra.ps1，将本机部署发布的基础设施端口绑定到 `127.0.0.1`，容器内服务仍通过 Docker 网络通信。启动保留已有卷。initialize会检查数据库public schema是否为空；非空即拒绝，不自动重置。安装失败后保留日志和数据库现场，不直接重复执行。
 
 如果首次安装失败，需要保留现场并使用新数据库：在人工确认后调整本地core.env的SPRING_DATASOURCE_URL与INFRA_PG_DB，选择新的CACHE_KEY_PREFIX；再运行infra -Database 新库名创建空库，initialize读取core.env指向的数据库。不要把创建新库误当作已有数据迁移。事件数据库、Cassandra仍复用专用基础设施，不能称为完全隔离的第二套平台。
 
@@ -100,7 +110,7 @@ stop只停止core/console，保留数据库服务和全部卷。停止基础服�
 
 ## 验证状态与已知限制
 
-当前这台机器的核心构建、初始化、前后端状态接口和管理员首页已验证。共享脚本复用了验证过的构建步骤；同学全新克隆、无缓存的完整流程尚待第二台机器验收，不能称为已完成跨机复现。
+组长机器上已验证核心构建、初始化、前后端状态接口和管理员首页。同学 5 在 Windows 11 独立克隆中完成了核心部署复现，验证了基础服务、数据库初始化、控制台与 core 联通及管理员登录。首次镜像和依赖下载中遇到的超时、认证及恢复步骤见[独立复现记录](../records/sprint-1/E1-a/20261213-docker/report.md)。
 
 基础镜像固定到已验证摘要，pnpm固定版本。本机JDK与全局Maven配置不变。配置不上传秘密；初始化数据修复、失败日志与过程度量需在正式报告中如实说明。
 
