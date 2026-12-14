@@ -1,5 +1,15 @@
 # E1-a Docker Desktop 安装后复现
 
+同学 5 · [Issue #1](https://github.com/k0mondor/SE-Testing-Lab/issues/1) · [PR #3](https://github.com/k0mondor/SE-Testing-Lab/pull/3)。运行时基于 `6571b22`，工作区包含部署预检、端口限制和启动流程的本地改动，后整理为 `5d16658`。
+
+## 可核对的运行记录
+
+[脱敏命令与输出](evidence/commands.md)按实际执行时间排列，包含 14 条采集记录。可从[复跑失败](evidence/commands.md#infra-repeat)、[修复后复跑](evidence/commands.md#infra-repeat-fixed)、[登录验证](evidence/commands.md#admin-login)和[部署单测](evidence/commands.md#pr-deploy-unit)直接核对。修复前初始化容器退出码为 0，外层命令退出码为 1。修复后外层退出码为 0。提交前 7 项部署单测通过。
+
+共享副本取自本次 `raw/<命令名>/` 中的 `command.json`、`stdout.txt` 和 `stderr.txt`。工具镜像与数据库初始化仅摘录关键行，其他入选命令保留两路文本。安装包、下载日志、本机凭证和临时验证脚本留在本机。使用 GitHub 的 Raw 下载原文件，按 [SHA-256 清单](evidence/SHA256SUMS.txt)核对，避免编辑器自动转换换行。
+
+## 环境和执行结果
+
 2026-12-13 从 Docker 官方下载 605010864 字节的 Windows 安装包，通过 Authenticode 验签后以当前用户完成安装，安装器退出码为 0。C 盘当时可用约 10 GB，安装参数将 WSL 数据目录指定到 E 盘工作区的 `.docker-desktop-data`，已确认 Docker 创建了该目录。
 
 | 步骤 | 结果 |
