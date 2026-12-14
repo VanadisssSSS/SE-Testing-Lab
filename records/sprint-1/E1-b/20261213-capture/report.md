@@ -4,10 +4,10 @@
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| 非零退出与输出 | 通过，两路输出和原始退出码可读 | 本机 `raw/capture-tests/`，以及 [E1-a 实际预检](../../E1-a/20261213-local/report.md) |
+| 非零退出与输出 | 通过，两路输出和原始退出码可读 | 本机 `raw/capture-tests/`，以及 [E1-a 实际预检](https://github.com/VanadisssSSS/SE-Testing-Lab/blob/dca952c97b3e48fd62b3545f42851ea497800ad5/records/sprint-1/E1-a/20261213-local/report.md) |
 | 超时及启动错误 | 通过，超时保留部分输出并单独登记；命令启动错误保留原因 | 本机 `raw/capture-tests/` |
 | 同名命令重复执行 | 通过，已有证据保留 | 本机 `raw/capture-tests/` |
-| 原始记录及凭证文件未被 Git 跟踪 | 忽略规则检查通过 | [E1-a 报告](../../E1-a/20261213-local/report.md) |
+| 原始记录及凭证文件未被 Git 跟踪 | 忽略规则检查通过 | [E1-a 报告](https://github.com/VanadisssSSS/SE-Testing-Lab/blob/dca952c97b3e48fd62b3545f42851ea497800ad5/records/sprint-1/E1-a/20261213-local/report.md) |
 | DSH 安装与导出入口 | Node 24.23.0 与 DSH 0.2.2-rc.5 已安装到本仓库的本地运行目录。配置检查退出码 0，包含会话导出插件及角色预设。根据该版本的包说明核对了 Markdown 与日志 ZIP 的覆盖差异 | 本机 `raw/dsh-config-check/`；[记录采集规范](../../../README.md)含操作及缺项登记步骤 |
 | Markdown 格式化样例 | 通过。可见输入、工具输出及错误标记可追踪，内部占位内容被过滤；损坏事件触发错误。可见文本里的凭证样例仍会导出，实际材料须脱敏 | 本机 `raw/dsh-export-fixture/`；使用人工构造事件，未调用模型 |
 | DSH 四角色导出与浏览器失败处理 | 四角色在独立合成样例中实际运行并导出四份可见记录，浏览器导出失败处理仍待验证 | [四角色运行与导出报告](../20261213-dsh-live/report.md)。带令牌的启动日志留在本机忽略目录 |
