@@ -86,6 +86,36 @@ stop只停止core/console，保留数据库服务和全部卷。停止基础服�
 
 后端源码当前是内部卷的工作副本，不会随app自动热更新。源码改动后先stop，再sync/build/up。sync为覆盖复制，会保留已删除的旧源文件；发生源码删除、重命名或版本切换时，应建立新构建卷并重新构建，不能把旧卷结果当作干净构建。
 
+## 可选的内部仿真服务（E1-c）
+
+先完成本机配置，启动基础设施、core 和控制台。确认 core 已连接 `sconnect_net`。仿真服务沿用该网络，使用容器地址 `http://simulation:8080`，仅镜像内部声明端口。健康检查由镜像提供。
+
+默认构建目录为 `app/deliverable/productservices/simulation`，需包含 [S1-b](https://github.com/k0mondor/SE-Testing-Lab/pull/12) 的 `Dockerfile`、`requirements.txt`、`case.py` 和 `service.py`。该 PR 合并前可在仓库根用下列命令取得本轮已验证的公开版本。设置仅对当前 PowerShell 进程有效。
+
+```powershell
+git clone --depth 1 -b feat/7-simulation-s1b --filter=blob:none --sparse https://github.com/Thorns-06/SE-Testing-Lab.git .tmp/s1b
+git -C .tmp/s1b sparse-checkout set app/deliverable/productservices/simulation
+if ((git -C .tmp/s1b rev-parse HEAD) -ne 'e76c589ed5587c8dfde65b47b7426102fc86ecea') { throw 'S1-b 版本已变更，请按复验记录核对提交' }
+$env:SC_SIMULATION_CONTEXT = (Resolve-Path .tmp/s1b/app/deliverable/productservices/simulation).Path
+```
+
+从仓库根启动和检查。确保 Docker Compose 支持 `--wait`，core 镜像有 curl。使用本机 Python 3.10+ 执行脚本。
+
+```powershell
+$compose = @('-f', 'deploy/compose.core.yml', '-f', 'deploy/compose.simulation.yml')
+docker compose @compose up -d --build --no-deps --wait --wait-timeout 100 simulation
+python -B deploy/check_simulation.py
+```
+
+已有同版镜像时，可设置 `$env:SC_SIMULATION_IMAGE` 为本机镜像标签，把 `--build` 改为 `--no-build`。检查脚本先核对容器、网络和端口，再从运行中的 core 容器发出 `GET /health`、固定算例和未知算例请求。预期依次为 200、200、404，且固定算例收敛、节点电压与线路负载率在 [#7 的候选绝对容差](https://github.com/k0mondor/SE-Testing-Lab/issues/7#issuecomment-7697002546) 内。失败时返回非零退出码。脚本末尾记录一次 CPU 和内存采样。
+
+这组检查覆盖容器网络和仿真协议。正式 core 业务接口、权限和页面由后续联调验收。查看日志或只停止仿真容器可用下列命令。
+
+```powershell
+docker compose @compose logs --tail 50 simulation
+docker compose @compose stop simulation
+```
+
 ## 配置与数据边界
 
 |文件/目录|作用|提交Git|
