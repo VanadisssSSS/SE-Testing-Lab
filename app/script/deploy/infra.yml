@@ -54,7 +54,7 @@ services:
       POSTGRES_USER: ${INFRA_PG_USER:-postgres}
       POSTGRES_PASSWORD: ${INFRA_PG_PASSWORD:-postgres}
     ports:
-      - "${INFRA_PG_PORT:-5432}:5432"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_PG_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       # Creates the second database used by the events datasource.
@@ -74,7 +74,7 @@ services:
     mem_limit: 192m
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
-      - "${INFRA_REDIS_PORT:-6379}:6379"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -95,7 +95,7 @@ services:
       ZOO_4LW_COMMANDS_WHITELIST: srvr,ruok
       ZOO_TICK_TIME: "2000"
     ports:
-      - "${INFRA_ZOOKEEPER_PORT:-2181}:2181"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_ZOOKEEPER_PORT:-2181}:2181"
     volumes:
       - zookeeperdata:/data
     healthcheck:
@@ -120,7 +120,7 @@ services:
       MAX_HEAP_SIZE: 768M
       HEAP_NEWSIZE: 128M
     ports:
-      - "${INFRA_CASSANDRA_PORT:-9042}:9042"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_CASSANDRA_PORT:-9042}:9042"
     volumes:
       - cassandradata:/var/lib/cassandra
     healthcheck:
@@ -156,8 +156,8 @@ services:
     restart: "no"
     mem_limit: 192m
     ports:
-      - "${INFRA_SMTP_PORT:-1025}:1025"
-      - "${INFRA_MAILPIT_UI_PORT:-8025}:8025"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_SMTP_PORT:-1025}:1025"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_MAILPIT_UI_PORT:-8025}:8025"
     networks:
       infra:
         aliases: [mailpit]
@@ -172,7 +172,7 @@ services:
       KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9092
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:29092,EXTERNAL://localhost:${INFRA_KAFKA1_PORT:-28254}
     ports:
-      - "${INFRA_KAFKA1_PORT:-9092}:9092"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_KAFKA1_PORT:-9092}:9092"
     volumes:
       - kafkadata1:/var/lib/kafka/data
     networks:
@@ -187,7 +187,7 @@ services:
       KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:29092,EXTERNAL://localhost:${INFRA_KAFKA2_PORT:-28255}
     ports:
-      - "${INFRA_KAFKA2_PORT:-9093}:9093"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_KAFKA2_PORT:-9093}:9093"
     volumes:
       - kafkadata2:/var/lib/kafka/data
     networks:
@@ -202,7 +202,7 @@ services:
       KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9094
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:29092,EXTERNAL://localhost:${INFRA_KAFKA3_PORT:-28256}
     ports:
-      - "${INFRA_KAFKA3_PORT:-9094}:9094"
+      - "${INFRA_PUBLISH_PREFIX:-}${INFRA_KAFKA3_PORT:-9094}:9094"
     volumes:
       - kafkadata3:/var/lib/kafka/data
     networks:

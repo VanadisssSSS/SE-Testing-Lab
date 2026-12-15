@@ -1,0 +1,25 @@
+
+> sconnect-sprint1-preview@1.0.0 verify
+> node stage.mjs && vue-tsc --noEmit -p tsconfig.json && vite build && playwright test
+
+vite v8.2.2 building client environment for production...
+transforming...
+✓ 3758 modules transformed.
+rendering chunks...
+computing gzip size...
+.preview-work/dist/tests/simulation-preview.html             0.69 kB │ gzip:   0.43 kB
+.preview-work/dist/assets/simulation-preview-D5o6bg1K.css    0.13 kB │ gzip:   0.11 kB
+.preview-work/dist/assets/simulation-preview-Cv0UV8WD.js   917.39 kB │ gzip: 269.64 kB
+
+✓ built in 542ms
+
+Running 6 tests using 1 worker
+
+  ✓  1 .preview-work/tests/simulation.spec.mjs:9:1 › runs the fixed case and prevents repeat submissions while pending (1.2s)
+  ✓  2 .preview-work/tests/simulation.spec.mjs:38:1 › clears previous results as soon as another calculation starts (2.0s)
+  ✓  3 .preview-work/tests/simulation.spec.mjs:62:3 › reports forbidden without showing result tables (960ms)
+  ✓  4 .preview-work/tests/simulation.spec.mjs:62:3 › reports timeout without showing result tables (945ms)
+  ✓  5 .preview-work/tests/simulation.spec.mjs:62:3 › reports nonconverged without showing result tables (947ms)
+  ✓  6 .preview-work/tests/simulation.spec.mjs:73:1 › supports keyboard operation and keeps both tables in a narrow viewport (915ms)
+
+  6 passed (8.4s)

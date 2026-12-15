@@ -1,0 +1,30 @@
+[
+  {
+    "id": "session-e3f3610d-cfca-4b84-9a43-1f407f6fe8d7",
+    "preset": "project-manager",
+    "origin": "root",
+    "parent": null,
+    "createdAt": 1797246151150
+  },
+  {
+    "id": "0c7db9ba-f038-4ee6-b9de-217ef370facc",
+    "preset": "requirements-analyst",
+    "origin": "subagent",
+    "parent": "session-e3f3610d-cfca-4b84-9a43-1f407f6fe8d7",
+    "createdAt": 1797246207092
+  },
+  {
+    "id": "7c33842b-527f-494b-9694-0ffb98e0be43",
+    "preset": "test-engineer",
+    "origin": "subagent",
+    "parent": "session-e3f3610d-cfca-4b84-9a43-1f407f6fe8d7",
+    "createdAt": 1797246222366
+  },
+  {
+    "id": "b5898ad7-431d-4f4e-9a68-18cb6ca6519b",
+    "preset": "developer",
+    "origin": "subagent",
+    "parent": "session-e3f3610d-cfca-4b84-9a43-1f407f6fe8d7",
+    "createdAt": 1797246257950
+  }
+]

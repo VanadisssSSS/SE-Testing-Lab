@@ -1,0 +1,36 @@
+
+> sconnect-sprint1-preview@1.0.0 verify
+> node stage.mjs && vue-tsc --noEmit -p tsconfig.json && vite build && playwright test
+
+vite v8.2.2 building client environment for production...
+transforming...
+✓ 3758 modules transformed.
+rendering chunks...
+computing gzip size...
+.preview-work/dist/tests/simulation-preview.html             0.69 kB │ gzip:   0.43 kB
+.preview-work/dist/assets/simulation-preview-D5o6bg1K.css    0.13 kB │ gzip:   0.11 kB
+.preview-work/dist/assets/simulation-preview-Cv0UV8WD.js   917.39 kB │ gzip: 269.64 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 726ms
+[WebServer] (node:56953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:56986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:56987) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 .preview-work/tests/simulation.spec.mjs:9:1 › runs the fixed case and prevents repeat submissions while pending (1.3s)
+  ✓  2 .preview-work/tests/simulation.spec.mjs:38:1 › clears previous results as soon as another calculation starts (2.0s)
+  ✓  3 .preview-work/tests/simulation.spec.mjs:62:3 › reports forbidden without showing result tables (944ms)
+  ✓  4 .preview-work/tests/simulation.spec.mjs:62:3 › reports timeout without showing result tables (946ms)
+  ✓  5 .preview-work/tests/simulation.spec.mjs:62:3 › reports nonconverged without showing result tables (955ms)
+  ✓  6 .preview-work/tests/simulation.spec.mjs:73:1 › supports keyboard operation and keeps both tables in a narrow viewport (930ms)
+
+  6 passed (8.1s)

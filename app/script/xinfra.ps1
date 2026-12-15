@@ -54,7 +54,14 @@ function Invoke-Up {
     if ($AdoptLegacy) { Invoke-LegacyAdoption }
     Invoke-Check
     Write-Log 'starting infrastructure'
-    Invoke-ComposeInfra up -d --wait --wait-timeout 300
+    # Wait for the long-running services, then check the one-shot job's exit separately.
+    Invoke-ComposeInfra -Arguments @(
+        'up', '--detach', '--wait', '--wait-timeout', '300',
+        'postgres', 'redis', 'zookeeper', 'cassandra', 'kafka-1', 'kafka-2', 'kafka-3', 'mailpit'
+    )
+    if ($LASTEXITCODE -ne 0) { Stop-WithError "infrastructure startup failed (Docker exit $LASTEXITCODE)" }
+    Invoke-ComposeInfra -Arguments @('run', '--rm', '--no-deps', 'cassandra-init')
+    if ($LASTEXITCODE -ne 0) { Stop-WithError "Cassandra keyspace setup failed (Docker exit $LASTEXITCODE)" }
     Invoke-ComposeInfra ps
 }
 

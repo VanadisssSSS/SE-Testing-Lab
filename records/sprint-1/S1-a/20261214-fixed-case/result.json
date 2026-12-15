@@ -1,0 +1,20 @@
+{
+  "caseId": "two-bus-20kv-v1",
+  "converged": true,
+  "buses": [
+    {
+      "id": "BUS-SLACK",
+      "voltagePu": 1.0
+    },
+    {
+      "id": "BUS-LOAD",
+      "voltagePu": 0.9991989968543008
+    }
+  ],
+  "lines": [
+    {
+      "id": "LINE-1",
+      "loadingPercent": 30.16272930776498
+    }
+  ]
+}

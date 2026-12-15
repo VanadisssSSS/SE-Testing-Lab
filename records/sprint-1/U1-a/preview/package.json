@@ -1,0 +1,22 @@
+{
+  "name": "sconnect-sprint1-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.12.0"
+  },
+  "scripts": {
+    "dev": "node stage.mjs && vite",
+    "verify": "node stage.mjs && vue-tsc --noEmit -p tsconfig.json && vite build && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@vitejs/plugin-vue": "6.0.8",
+    "antdv-next": "1.5.2",
+    "typescript": "6.0.3",
+    "vite": "8.2.2",
+    "vue": "3.5.41",
+    "vue-tsc": "3.3.11"
+  }
+}

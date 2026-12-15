@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>电网仿真页面预览</title>
+    <style>
+      body {
+        background: #f4f6fa;
+        color: #172136;
+        font-family: system-ui, sans-serif;
+        margin: 0;
+      }
+
+      main {
+        margin: 0 auto;
+        max-width: 880px;
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { createApp, h } from 'vue';
+
+      import FixedCase from '../src/views/console/simulation/fixed-case.vue';
+
+      const outcome = new URLSearchParams(location.search).get('outcome');
+      let runs = 0;
+
+      async function runCase() {
+        runs += 1;
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        if (outcome === 'forbidden' || outcome === 'timeout') {
+          return { error: outcome };
+        }
+        if (outcome === 'retry' && runs > 1) {
+          throw new Error('Simulated service failure');
+        }
+        return {
+          buses: [{ id: '节点 1', voltagePu: 1.021 }],
+          converged: outcome !== 'nonconverged',
+          lines: [{ id: '线路 1', loadingPercent: 42.6 }],
+        };
+      }
+
+      createApp({
+        render: () => [
+          h('h1', '电网仿真'),
+          h('p', '页面预览 · 模拟数据'),
+          h(FixedCase, { caseName: '固定小型电网（示例）', runCase }),
+        ],
+      }).mount('#app');
+    </script>
+  </body>
+</html>
