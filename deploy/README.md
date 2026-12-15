@@ -58,7 +58,7 @@ pwsh -File deploy/environment.ps1 build
 
 ### 4. 启动基础服务并首次初始化
 
-> 已有旧版 Kafka 容器时，先看下方的 [Kafka 升级与内存排查](#kafka-升级与内存排查)。直接运行 `infra` 可能重建容器，丢失旧容器内的消息。
+> 旧环境升级前先核对[数据保护范围](#数据保护范围)和 [Kafka 日志目录](#kafka-升级与内存排查)。`infra` 会检查已知的旧日志路径，但无法覆盖所有自定义路径或其他项目。
 
 ```powershell
 pwsh -File deploy/environment.ps1 infra
@@ -91,12 +91,37 @@ pwsh -File deploy/environment.ps1 check
 pwsh -File deploy/environment.ps1 infra
 pwsh -File deploy/environment.ps1 up
 pwsh -File deploy/environment.ps1 check
-pwsh -File deploy/environment.ps1 stop
 ```
 
-stop只停止core/console，保留数据库服务和全部卷。停止基础服务可用原版xinfra.ps1 down，不用reset或down -v。
+需要暂停 core 和控制台时再运行 `pwsh -File deploy/environment.ps1 stop`。仿真服务和基础服务仍会运行。仅暂停容器时使用 [Compose stop](https://docs.docker.com/reference/cli/docker/compose/stop/)，保留容器和卷。
 
 后端源码当前是内部卷的工作副本，不会随app自动热更新。源码改动后先stop，再sync/build/up。sync为覆盖复制，会保留已删除的旧源文件；发生源码删除、重命名或版本切换时，应建立新构建卷并重新构建，不能把旧卷结果当作干净构建。
+
+### 数据保护范围
+
+操作前先确认 Docker 上下文和目标项目。按[仓库默认配置](../app/script/deploy/deploy.env)，基础设施的 containers 和 dev 环境分别使用 `sconnect`、`sconnect_dev`。旧项目名为 `sconnect-stack`，应用部署项目为 `deploy`。以下命令只列资源，包含已停止的容器。
+
+```powershell
+docker context show
+foreach ($project in 'sconnect', 'sconnect_dev', 'sconnect-stack', 'deploy') {
+    $label = "label=com.docker.compose.project=$project"
+    Write-Host $project
+    docker ps -a --filter $label --format '{{.Names}} {{.Status}}'
+    docker volume ls --filter $label --format '{{.Name}}'
+    docker network ls --filter $label --format '{{.Name}}'
+}
+```
+
+标签只显示归属于该项目的资源。还要核对容器挂载和外部卷。遇到项目名不符、卷用途不清或检查失败时，保留现场，先确认数据归属并验证备份可恢复。
+
+| 入口 | 检查与影响 |
+|---|---|
+| 普通 `xinfra up` / `down` | 在当前项目检查 kafka-1 至 kafka-3 的容器可写层。发现新增或修改的 `/tmp/kafka-logs/meta.properties`，或容器列表、差异查询失败时中止。检查通过也不能证明其他目录已备份。`down` 会移除容器，默认保留命名卷。 |
+| `xinfra reset` | 执行 `down -v --remove-orphans`，删除前不经过上面的旧日志检查。会尝试删除当前基础设施项目的容器、孤立容器和卷，涉及 PostgreSQL、Cassandra、ZooKeeper 和三份 Kafka 卷。后续重新启动或填充演示数据无法恢复旧记录。 |
+| 旧项目接管 `-AdoptLegacy` / `--adopt-legacy` | 在当前项目检查之前，按固定标签 `sconnect-stack` 尝试强制移除旧容器并删除旧卷和网络。选择 dev 也不会改变这个目标。该操作不复制数据。需要保留旧数据时，不要使用接管参数。 |
+| 直接运行 Docker Compose | 绕过 xinfra 检查。[up](https://docs.docker.com/reference/cli/docker/compose/up/) 可能因镜像或配置变动重建容器，可写层随之丢失。[down](https://docs.docker.com/reference/cli/docker/compose/down/) 默认保留命名卷，附加 `-v` 会请求删除声明的命名卷和附属匿名卷。声明为 external 的卷和网络由外部管理。 |
+
+以上行为对应 [PowerShell 入口](../app/script/xinfra.ps1)、[Bash 入口](../app/script/xinfra.sh)和[基础服务卷配置](../app/script/deploy/infra.yml)。重置、接管或手动删除前，先停写，核对受影响的容器与卷，在目标项目之外保留备份，并在隔离环境检查恢复结果。只备份容器可写层无法覆盖挂载卷中的数据。
 
 ### Kafka 升级与内存排查
 

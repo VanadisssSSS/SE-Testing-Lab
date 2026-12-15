@@ -2,7 +2,7 @@
 
 ## 运行索引
 
-2026-12-15 核对。上游 [`c27f9ad`](https://github.com/k0mondor/SE-Testing-Lab/commit/c27f9ad98a9a2b9a8c76a9cb32fc1770f7942616) 已合并 #3、#4、#6、#11、[G0 v1](https://github.com/k0mondor/SE-Testing-Lab/pull/15) 和 [#12](https://github.com/k0mondor/SE-Testing-Lab/pull/12)。五位成员均有材料。R07 已完成正式仿真镜像复建及容器复跑，真实角色和页面联调仍待验收。
+2026-12-15 核对。上游 [`541fa5d`](https://github.com/k0mondor/SE-Testing-Lab/commit/541fa5d5c0e516c2420b85a837587988b966aa1a) 已合并 #3、#4、#6、#11、[G0 v1](https://github.com/k0mondor/SE-Testing-Lab/pull/15)、[#12](https://github.com/k0mondor/SE-Testing-Lab/pull/12) 和 [#14](https://github.com/k0mondor/SE-Testing-Lab/pull/14)。五位成员均有材料。R07 已完成正式仿真镜像复建及容器复跑，真实角色和页面联调仍待验收。
 
 ### 已收到的材料
 
@@ -17,6 +17,7 @@
 | T1-a 功能基线 · 4 号 Xx0xX17 | [#9](https://github.com/k0mondor/SE-Testing-Lab/issues/9) · [PR #16](https://github.com/k0mondor/SE-Testing-Lab/pull/16) · `f187f36` | [基线报告](https://github.com/Xx0xX17/SE-Testing-Lab/blob/f187f360ba9e74e6d6503a1779887777c29cd674/records/sprint-1/T1-a/20261214-local/report.md)、[清单](https://github.com/Xx0xX17/SE-Testing-Lab/blob/f187f360ba9e74e6d6503a1779887777c29cd674/records/sprint-1/T1-a/20261214-local/SHA256SUMS.txt)、[四角色复核](https://github.com/Xx0xX17/SE-Testing-Lab/blob/f187f360ba9e74e6d6503a1779887777c29cd674/records/sprint-1/T1-a/20261215-dsh/review.md)、[可见会话](https://github.com/Xx0xX17/SE-Testing-Lab/blob/f187f360ba9e74e6d6503a1779887777c29cd674/records/sprint-1/T1-a/20261215-dsh/session-export.md) | 原版和开发副本静态断言各 23 项，数值检查器 3 项。27 个 BASE、24 个 SIM 与 51 个 FINAL 引用为设计规模。运行目录内 49 项匹配，清单总计 66/73，差异见[复核说明](E1-c/20261215-g0/report.md#组员归档核对)。 |
 | E1-c 仿真部署 · 5 号 | [#13](https://github.com/k0mondor/SE-Testing-Lab/issues/13) · [PR #14](https://github.com/k0mondor/SE-Testing-Lab/pull/14) · `01f57e9` | [首轮与四角色](E1-c/20261214-compose/report.md)、[候选版](E1-c/20261215-g0/report.md)、[正式服务复验](E1-c/20261215-main/report.md)、[命令](E1-c/20261215-main/evidence/commands.md)、[校验清单](E1-c/20261215-main/evidence/SHA256SUMS.txt) | 默认路径构建、复跑、内网访问、#10 客户端数值和 404 均通过。core 业务路由与真实页面另行验收。 |
 | E1-c Kafka 复验 · 5 号 | 本地 `6571b22` 加部署改动 | [复验报告](E1-c/20261214-kafka/report.md)、[命令](E1-c/20261214-kafka/evidence/commands.md)、[校验清单](E1-c/20261214-kafka/evidence/SHA256SUMS.txt) | 三节点恢复，三副本临时主题收发通过，313 个分区按配置同步，应用和仿真接口复验通过。263 个分区为单副本。 |
+| E1-c 存储核对 · 5 号 | [#13](https://github.com/k0mondor/SE-Testing-Lab/issues/13) · `541fa5d` | [单副本分布](E1-c/20261215-storage/report.md)、[命令](E1-c/20261215-storage/evidence/commands.md)、[校验清单](E1-c/20261215-storage/evidence/SHA256SUMS.txt) | 两次查询结果一致。三个节点分别有 87、76、100 个仅存于本节点的分区。尚未进行故障注入。 |
 
 5 号早期采集基于 `6571b22` 加本地变更。正式服务复验在已同步 `c27f9ad` 的 `01f57e9` 执行。其他成员的结论以所列提交的报告为准。
 
@@ -28,7 +29,7 @@
 | B1 集成 · 2 号 | [Issue #8](https://github.com/k0mondor/SE-Testing-Lab/issues/8) | 与前端、部署、系统测试共用同一候选版本，复验真实角色与错误映射。 |
 | U1-b 正式页面接入 · 3 号 | [PR #6 反馈](https://github.com/k0mondor/SE-Testing-Lab/pull/6#issuecomment-7694316733) | SConnect 菜单、正式账号权限及真实 core 接口联调。 |
 | T1-a / T1-b · 4 号 | [Issue #9](https://github.com/k0mondor/SE-Testing-Lab/issues/9) | 补齐 7 个校验条目的历史版本或新清单，继续正式业务回归和缺陷复测。 |
-| E1-c 后续 · 5 号 | [评审](https://github.com/k0mondor/SE-Testing-Lab/pull/14#issuecomment-7726816840) | 结合 B1 与 U1-b 复验真实账号、权限和页面，继续观察 Kafka 持续负载与单副本风险。 |
+| E1-c 后续 · 5 号 | [复审](https://github.com/k0mondor/SE-Testing-Lab/pull/14#pullrequestreview-6353922080) | 结合 B1 与 U1-b 复验真实账号、权限和页面，继续观察 Kafka 持续负载与单副本风险。 |
 
 作者按[采集规范](../README.md)提供提交或 PR、可见的四角色交接记录、命令及两路输出、退出码、运行报告和脱敏副本位置及 SHA-256。缺失项由原作者说明。阶段度量和评审由组长汇总。
 
