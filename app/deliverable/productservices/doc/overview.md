@@ -4,9 +4,13 @@
 
 Optional adapters for external services that are not part of the core product.
 
-## Status: inactive placeholder
+## Simulation
 
-The module is intentionally empty. The scope was reduced during the refactoring:
+The course project adds a Python/pandapower service for a fixed AC power-flow case. Core calls it over private HTTP. The service builds a fresh network for each calculation and does not use a database. See the [simulation guide](../simulation/README.md) for the case, validation, and container entry point.
+
+## Other adapters
+
+The scope was reduced during the refactoring:
 
 | Candidate | Decision |
 | --- | --- |
@@ -20,9 +24,4 @@ The module is intentionally empty. The scope was reduced during the refactoring:
 
 - No commercial license validation.
 - No local license subscription, quota, or white-label gating.
-- Uses its own database.
 - Failures return explicit errors; there is no degraded mode.
-
-## Development
-
-There is nothing to build until the first adapter is added. When one is added, follow the module layout (`config`, `doc`, `script`, `src`, `test`) and wire it with `src/pom.xml`.

@@ -1,0 +1,9 @@
+python -B -m unittest discover -s app/deliverable/productservices/simulation/tests/case -v
+exit=0
+test_fixed_case_matches_independent_analytic_reference (test_case.FixedCaseTests.test_fixed_case_matches_independent_analytic_reference) ... ok
+test_two_runs_return_the_same_values (test_case.FixedCaseTests.test_two_runs_return_the_same_values) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.447s
+
+OK

@@ -1,0 +1,5 @@
+health=healthy
+exit=0
+/health 200 {"status": "ok"}
+/simulate 200 {"buses": [{"id": "BUS-SLACK", "voltagePu": 1.0}, {"id": "BUS-LOAD", "voltagePu": 0.9991989968543008}], "caseId": "two-bus-20kv-v1", "converged": true, "lines": [{"id": "LINE-1", "loadingPercent": 30.16272930776498}]}
+/simulate 404 {"error": {"code": "UNKNOWN_CASE", "message": "The requested case is unknown."}}

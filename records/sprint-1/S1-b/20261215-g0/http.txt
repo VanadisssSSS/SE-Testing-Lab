@@ -1,0 +1,17 @@
+python -B -m unittest discover -s app/deliverable/productservices/simulation/tests/http -v
+exit=0
+test_distinguishes_non_convergence (test_service.SimulationServiceTests.test_distinguishes_non_convergence) ... ok
+test_health (test_service.SimulationServiceTests.test_health) ... ok
+test_rejects_invalid_fields_and_types (test_service.SimulationServiceTests.test_rejects_invalid_fields_and_types) ... ok
+test_rejects_malformed_json (test_service.SimulationServiceTests.test_rejects_malformed_json) ... ok
+test_rejects_non_finite_solver_output (test_service.SimulationServiceTests.test_rejects_non_finite_solver_output) ... ok
+test_rejects_oversized_body (test_service.SimulationServiceTests.test_rejects_oversized_body) ... ok
+test_rejects_unknown_case (test_service.SimulationServiceTests.test_rejects_unknown_case) ... ok
+test_rejects_unsupported_media_type (test_service.SimulationServiceTests.test_rejects_unsupported_media_type) ... ok
+test_sanitizes_internal_failure (test_service.SimulationServiceTests.test_sanitizes_internal_failure) ... ok
+test_success_returns_real_calculation (test_service.SimulationServiceTests.test_success_returns_real_calculation) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.892s
+
+OK

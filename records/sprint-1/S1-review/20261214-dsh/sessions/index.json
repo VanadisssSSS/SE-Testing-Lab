@@ -1,0 +1,40 @@
+[
+  {
+    "id": "1cbb5631-6d59-4003-8df7-47844d0506f9",
+    "parent": "session-b076fdcd-78c5-4a0e-a867-5cf5b2662c49",
+    "role": "运行仿真测试套件",
+    "preset": "test-engineer",
+    "end": "completed",
+    "calls": 2,
+    "name": "1cbb5631-6d59-4003-8df7-47844d0506f9.md",
+    "sha256": "957c3202943b2709e7adc5924d17c2c0d152a8c3f37ff546fb83c8aa741ab8a0"
+  },
+  {
+    "id": "6aa9ecf2-a717-4a46-bf02-310dc0a30720",
+    "parent": "session-b076fdcd-78c5-4a0e-a867-5cf5b2662c49",
+    "role": "复核仿真需求文档",
+    "preset": "requirements-analyst",
+    "end": "completed",
+    "calls": 2,
+    "name": "6aa9ecf2-a717-4a46-bf02-310dc0a30720.md",
+    "sha256": "e0b9070ebab34838fb1cabafb2d3b58d91993f92ac4e9aef7132997579a6af86"
+  },
+  {
+    "id": "73098197-9ef7-4b85-ab50-f96e0fd6b4c5",
+    "parent": "session-b076fdcd-78c5-4a0e-a867-5cf5b2662c49",
+    "role": "审查仿真代码实现",
+    "preset": "developer",
+    "end": "completed",
+    "calls": 4,
+    "name": "73098197-9ef7-4b85-ab50-f96e0fd6b4c5.md",
+    "sha256": "56ad210183b13c6c74efc37e28c08ed99057a57228af216247f0921566de99a3"
+  },
+  {
+    "id": "session-b076fdcd-78c5-4a0e-a867-5cf5b2662c49",
+    "role": "项目经理",
+    "end": "completed",
+    "calls": 6,
+    "name": "session-b076fdcd-78c5-4a0e-a867-5cf5b2662c49.md",
+    "sha256": "a61cf1e4e1c7fc6bcd526a74fcb43bf506f0a8273e4d9a98724d759c4aecca02"
+  }
+]
