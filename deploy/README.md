@@ -118,32 +118,20 @@ foreach ($i in 1..3) {
 
 先完成本机配置，启动基础设施、core 和控制台。确认 core 已连接 `sconnect_net`。仿真服务沿用该网络，使用容器地址 `http://simulation:8080`，仅镜像内部声明端口。健康检查由镜像提供。
 
-按 [G0 v1](../docs/architecture.md) 的内部协议验证。默认目录为 `app/deliverable/productservices/simulation`。先检查当前分支是否已有 `Dockerfile`、`requirements.txt`、`case.py` 和 `service.py`。文件齐全时清除旧的 `SC_SIMULATION_CONTEXT` 和 `SC_SIMULATION_IMAGE` 进程变量，直接使用下方默认构建命令。
-
-若当前 main 仅含算例，可从仓库根提取 [#12](https://github.com/k0mondor/SE-Testing-Lab/pull/12) 已核对的候选版本。该步骤只写入 Git 忽略的临时目录。合并后应以 main 再次验证。
+[S1-b 已合入 main](https://github.com/k0mondor/SE-Testing-Lab/pull/12)。使用仓库内 [simulation](../app/deliverable/productservices/simulation/README.md) 目录的 Dockerfile 与锁定依赖，按 [G0 v1](../docs/architecture.md) 验证。以下命令从仓库根执行，需要支持 `--wait` 的 Docker Compose、含 curl 的 core 镜像和 Python 3.10+。前两行清除当前 PowerShell 进程可能残留的候选版本设置。
 
 ```powershell
-git fetch --no-tags https://github.com/k0mondor/SE-Testing-Lab.git refs/pull/12/head
-if ($LASTEXITCODE -or (git rev-parse FETCH_HEAD) -ne '185b0fc0947ce5fba9a72294a2bd94ced4c93811') { throw '请核对 #12 新版本' }
-$dir = 'app/deliverable/productservices/simulation'
-$stage = '.tmp/s1b-185b0fc'
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
-git archive --format=tar -o "$stage/source.tar" FETCH_HEAD $dir
-if ($LASTEXITCODE) { throw 'S1-b 导出失败' }
-tar -xf "$stage/source.tar" -C $stage
-if ($LASTEXITCODE) { throw 'S1-b 解包失败' }
-$env:SC_SIMULATION_CONTEXT = (Resolve-Path "$stage/$dir").Path
-```
-
-从仓库根启动和检查。确保 Docker Compose 支持 `--wait`，core 镜像有 curl。使用本机 Python 3.10+ 执行脚本。
-
-```powershell
+$env:SC_SIMULATION_CONTEXT = $null
+$env:SC_SIMULATION_IMAGE = $null
 $compose = @('-f', 'deploy/compose.core.yml', '-f', 'deploy/compose.simulation.yml')
-docker compose @compose up -d --build --no-deps --wait --wait-timeout 100 simulation
+docker compose @compose build simulation
+if ($LASTEXITCODE) { throw '仿真服务构建失败' }
+docker compose @compose up -d --no-build --pull never --no-deps --wait --wait-timeout 100 simulation
+if ($LASTEXITCODE) { throw '仿真服务未就绪' }
 python -B deploy/check_simulation.py
 ```
 
-已有同版镜像时，可设置 `$env:SC_SIMULATION_IMAGE` 为本机镜像标签，把 `--build` 改为 `--no-build`。检查脚本先核对容器、网络和端口，再从运行中的 core 容器发出 `GET /health`、固定算例和未知算例请求。预期依次为 200、200、404，且固定算例收敛、节点电压与线路负载率在 [G0 的绝对容差](../docs/requirements.md) 内。失败时返回非零退出码。脚本末尾记录一次 CPU 和内存采样。
+复跑时可直接重复上面的启动与检查命令。标准镜像标签为 `se-testing-lab/simulation:sprint1`。检查脚本先核对容器、网络和端口，再从运行中的 core 容器发出 `GET /health`、固定算例和未知算例请求。预期依次为 200、200、404，且固定算例收敛、节点电压与线路负载率在 [G0 的绝对容差](../docs/requirements.md) 内。失败时返回非零退出码。脚本末尾记录一次 CPU 和内存采样。详见[合并后的复验记录](../records/sprint-1/E1-c/20261215-main/report.md)。
 
 ### Java 客户端复核
 
