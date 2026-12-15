@@ -20,7 +20,15 @@ function Test-InfraRunning { $false }
 function Write-Log { param([string]$Message) Write-Output $Message }
 function Write-Warn { param([string]$Message) Write-Warning $Message }
 function Stop-WithError { param([string]$Message) Write-Error $Message; exit 1 }
-function docker { $global:LASTEXITCODE = 0 }
+function docker {
+    $global:LASTEXITCODE = 0
+    if ($args[0] -eq 'ps') { 'aaa kafka-1'; 'bbb postgres' }
+    if ($args[0] -eq 'diff') {
+        if ($args[1] -ne 'aaa') { throw 'Only inspect Kafka containers' }
+        if ($env:XINFRA_TEST_FAIL -eq 'diff') { $global:LASTEXITCODE = 1 }
+        if ($env:XINFRA_TEST_FAIL -eq 'legacy') { 'A /tmp/kafka-logs/meta.properties' }
+    }
+}
 function Invoke-ComposeInfra {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Arguments)
     $entry = ConvertTo-Json -InputObject $Arguments -Compress
@@ -46,8 +54,37 @@ class InfraStartupTests(unittest.TestCase):
                 env=env, capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=30,
             )
-            calls = [json.loads(row) for row in trace_path.read_text(encoding="utf-8").splitlines()]
+            rows = trace_path.read_text(encoding="utf-8").splitlines() if trace_path.exists() else []
+            calls = [json.loads(row) for row in rows]
             return result, calls
+
+    def test_legacy_kafka_logs_stop_before_recreation(self):
+        result, calls = self.run_startup("legacy")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, [])
+        self.assertIn("kafka-1", result.stderr)
+
+    def test_failure_to_inspect_logs_stops_startup(self):
+        result, calls = self.run_startup("diff")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, [])
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker Compose CLI required")
+    def test_all_brokers_leave_native_memory_and_use_their_own_volume(self):
+        config = json.loads(subprocess.check_output([
+            "docker", "compose", "-f", str(XINFRA.parent / "deploy" / "infra.yml"),
+            "config", "--format", "json",
+        ], timeout=30))
+        for i in range(1, 4):
+            broker = config["services"][f"kafka-{i}"]
+            args = broker["environment"]["KAFKA_HEAP_OPTS"].split()
+            self.assertIn("-Xms128m", args)
+            self.assertIn("-Xmx384m", args)
+            self.assertEqual(int(broker["mem_limit"]), 1024**3)
+            directory = broker["environment"]["KAFKA_LOG_DIRS"]
+            self.assertEqual(directory, "/var/lib/kafka/data")
+            self.assertIn((f"kafkadata{i}", directory),
+                          [(v["source"], v["target"]) for v in broker["volumes"]])
 
     def test_startup_waits_for_services_then_runs_one_shot_initializer(self):
         result, calls = self.run_startup()

@@ -50,9 +50,26 @@ function Invoke-Check {
     if (Test-InfraRunning) { Write-Log 'state:           running' } else { Write-Log 'state:           stopped' }
 }
 
+function Assert-KafkaStorage {
+    # Before Compose can recreate/remove brokers, check the old writable layer.
+    $containers = & docker ps -a --filter "label=com.docker.compose.project=$env:COMPOSE_PROJECT_NAME" --format '{{.ID}} {{.Label "com.docker.compose.service"}}'
+    if ($LASTEXITCODE -ne 0) { Stop-WithError 'Cannot list existing Kafka brokers' }
+    foreach ($entry in $containers) {
+        if ($entry -notmatch '^([a-f0-9]+) (kafka-[123])$') { continue }
+        $id = $Matches[1]
+        $service = $Matches[2]
+        $changes = & docker diff $id
+        if ($LASTEXITCODE -ne 0) { Stop-WithError "Cannot inspect $service storage" }
+        if ($changes -match '^[AC] /tmp/kafka-logs/meta\.properties$') {
+            Stop-WithError "$service has data in /tmp/kafka-logs. Back up and migrate first (deploy/README.md)."
+        }
+    }
+}
+
 function Invoke-Up {
     if ($AdoptLegacy) { Invoke-LegacyAdoption }
     Invoke-Check
+    Assert-KafkaStorage
     Write-Log 'starting infrastructure'
     # Wait for the long-running services, then check the one-shot job's exit separately.
     Invoke-ComposeInfra -Arguments @(
@@ -93,7 +110,7 @@ switch ($Command) {
     'up'     { Invoke-Up }
     'status' { Invoke-Status }
     'logs'   { Import-Config; if ($Target) { Invoke-ComposeInfra logs -f --tail=50 $Target } else { Invoke-ComposeInfra logs -f --tail=50 } }
-    'down'   { Import-Config; Invoke-ComposeInfra down; Clear-Mode 'containers'; Clear-Mode 'dev' }
+    'down'   { Import-Config; Assert-KafkaStorage; Invoke-ComposeInfra down; Clear-Mode 'containers'; Clear-Mode 'dev' }
     'reset'  {
         Import-Config
         Write-Warn 'deleting data volumes - the database will be empty'

@@ -44,6 +44,16 @@ class SimulationResultTests(unittest.TestCase):
     def test_accepts_reference_values_by_id(self):
         check_result(self.result)
 
+    def test_g0_rejects_extra_response_fields(self):
+        for field in ("runId", "extra"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_result({**self.result, field: "unexpected"})
+
+    def test_g0_requires_only_id_and_measurement_in_each_row(self):
+        self.result["lines"][0]["extra"] = 1
+        with self.assertRaises(ValueError):
+            check_result(self.result)
+
     def test_rejects_wrong_case_and_unconverged_result(self):
         for field, value in (("converged", False), ("caseId", "other")):
             with self.subTest(field=field), self.assertRaises(ValueError):

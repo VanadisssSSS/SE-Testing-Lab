@@ -37,6 +37,9 @@ def request(path, case_id=None):
 def check_values(rows, field, expected, tolerance):
     if not isinstance(rows, list) or len(rows) != len(expected):
         raise ValueError(f"Unexpected row count for {field}")
+    if not all(isinstance(row, dict) and set(row) == {"id", field}
+               and isinstance(row["id"], str) for row in rows):
+        raise ValueError(f"Unexpected fields for {field}")
     actual = {row["id"]: row[field] for row in rows}
     if actual.keys() != expected.keys():
         raise ValueError(f"Unexpected or duplicate IDs for {field}")
@@ -49,7 +52,9 @@ def check_values(rows, field, expected, tolerance):
 
 
 def check_result(result):
-    # S1-a analytical references and candidate absolute tolerances, Issue #7.
+    # G0 v1 internal responses omit the runId added by core.
+    if not isinstance(result, dict) or set(result) != {"caseId", "converged", "buses", "lines"}:
+        raise ValueError("Unexpected internal response fields")
     if result.get("caseId") != CASE or result.get("converged") is not True:
         raise ValueError("Wrong case or solver failed to converge")
     reference = {"BUS-SLACK": 1.0, "BUS-LOAD": 0.9991989968543008}

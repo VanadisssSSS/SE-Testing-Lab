@@ -27,6 +27,10 @@ x-kafka-common: &kafka-common
   restart: "no"
   mem_limit: 1024m
   environment: &kafka-env
+    # Leave room for native buffers, threads and the filesystem cache in 1 GiB.
+    KAFKA_HEAP_OPTS: "-Xms128m -Xmx384m -XX:ActiveProcessorCount=2"
+    # Before upgrading old containers, migrate /tmp/kafka-logs (see deploy/README.md).
+    KAFKA_LOG_DIRS: /var/lib/kafka/data
     KAFKA_PROCESS_ROLES: broker,controller
     KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
     KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT

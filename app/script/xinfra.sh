@@ -84,6 +84,19 @@ do_check() {
   [ "$missing" = 0 ] || warn "one-time network access is needed to pull the missing images"
 }
 
+check_kafka_storage() {
+  local brokers id service changes
+  brokers=$(docker ps -a --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" \
+    --format '{{.ID}} {{.Label "com.docker.compose.service"}}') || die "Cannot list existing Kafka brokers"
+  while read -r id service; do
+    [[ "$service" =~ ^kafka-[123]$ ]] || continue
+    changes=$(docker diff "$id") || die "Cannot inspect $service storage"
+    if grep -Eq '^[AC] /tmp/kafka-logs/meta\.properties$' <<< "$changes"; then
+      die "$service has data in /tmp/kafka-logs. Back up and migrate first (deploy/README.md)."
+    fi
+  done <<< "$brokers"
+}
+
 do_up() {
   local adopt=0 arg
   for arg in "$@"; do
@@ -96,6 +109,7 @@ do_up() {
     adopt_legacy_stack
   fi
   do_check
+  check_kafka_storage
   log "starting infrastructure"
   compose_infra up -d --wait --wait-timeout 300
   compose_infra ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
@@ -121,6 +135,7 @@ do_logs() {
 
 do_down() {
   load_config
+  check_kafka_storage
   log "stopping infrastructure (volumes kept)"
   # No --remove-orphans: application containers share the compose project and
   # would be removed with it.

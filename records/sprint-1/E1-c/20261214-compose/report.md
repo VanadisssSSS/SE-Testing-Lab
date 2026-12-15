@@ -22,16 +22,7 @@
 
 ## 复验
 
-按[部署指南](../../../../deploy/README.md)准备 core 和仿真服务，运行 `python -B deploy/check_simulation.py`。使用 [ClientSmoke.java](ClientSmoke.java) 复核 #10 时，指定已核对的 Java 源文件，JDK 25 编译输出保存在临时容器中。下例从仓库根执行，需先将上述固定提交的 `SimulationClient.java` 保存到 `.tmp/b1b/`。
-
-```powershell
-$src = (Resolve-Path .tmp/b1b/SimulationClient.java).Path
-$check = (Resolve-Path records/sprint-1/E1-c/20261214-compose/ClientSmoke.java).Path
-docker run --rm --network sconnect_net --pull never `
-  --mount "type=bind,src=$src,dst=/src/SimulationClient.java,readonly" `
-  --mount "type=bind,src=$check,dst=/src/ClientSmoke.java,readonly" `
-  --workdir /tmp se-testing-lab/builder:jdk25-node22 sh -c 'javac -d /tmp /src/SimulationClient.java /src/ClientSmoke.java && java -cp /tmp ClientSmoke'
-```
+本次旧版客户端对应 [2026-12-14 归档的 ClientSmoke.java](https://github.com/VanadisssSSS/SE-Testing-Lab/blob/df673963943711e6547f07eecb21275c9e4afcf9/records/sprint-1/E1-c/20261214-compose/ClientSmoke.java)。当时的通用异常只证明请求被拒绝，无法区分 404 与 500。新版 [G0 客户端检查](../../../../deploy/tests/ClientSmoke.java) 和[复跑记录](../20261215-g0/report.md)单列。当前复验命令见[部署指南](../../../../deploy/README.md#java-客户端复核)。
 
 [Java 实测响应](evidence/commands.md#client)由独立客户端取得。另用检查脚本的 `check_result` 对其 JSON 逐项比对通过。正式 core 接口仍依赖 G0 和 B1 配置，后续需通过真实账号复核授权、错误映射和页面结果。
 
