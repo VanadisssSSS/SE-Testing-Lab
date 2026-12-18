@@ -2,7 +2,7 @@
 
 ## 运行索引
 
-2026-12-16 核对。上游 [`7f7aeaa`](https://github.com/k0mondor/SE-Testing-Lab/commit/7f7aeaa8d511acfe3ab29e8a9af65a2a71328405) 已合并 #3、#4、#6、#11、[G0 v1](https://github.com/k0mondor/SE-Testing-Lab/pull/15)、[#12](https://github.com/k0mondor/SE-Testing-Lab/pull/12)、[#14](https://github.com/k0mondor/SE-Testing-Lab/pull/14) 和 [#19](https://github.com/k0mondor/SE-Testing-Lab/pull/19)。五位成员均有材料。R07 已完成正式仿真镜像复建及容器复跑。#10 第二轮修订与 #21 的候选检查已有记录，统一环境的真实角色及页面验收仍待完成。
+2026-12-18 核对。主分支 [`c049f1f`](https://github.com/k0mondor/SE-Testing-Lab/commit/c049f1fa7b187125f7f9f1f9151f46c0272ac376) 已合入 #10、#22 和 #21。候选检查已归档。#28、#29 的隔离复验见下表，统一部署下的真实账号、保卷重启与求解仍由 #13 跟踪。
 
 ### 已收到的材料
 
@@ -21,6 +21,7 @@
 | E1-c Kafka 复验 · 5 号 | 本地 `6571b22` 加部署改动 | [复验报告](E1-c/20261214-kafka/report.md)、[命令](E1-c/20261214-kafka/evidence/commands.md)、[校验清单](E1-c/20261214-kafka/evidence/SHA256SUMS.txt) | 三节点恢复，三副本临时主题收发通过，313 个分区按配置同步，应用和仿真接口复验通过。263 个分区为单副本。 |
 | E1-c 存储核对 · 5 号 | [#13](https://github.com/k0mondor/SE-Testing-Lab/issues/13) · `541fa5d` | [单副本分布](E1-c/20261215-storage/report.md)、[命令](E1-c/20261215-storage/evidence/commands.md)、[校验清单](E1-c/20261215-storage/evidence/SHA256SUMS.txt) | 两次查询结果一致。三个节点分别有 87、76、100 个仅存于本节点的分区。尚未进行故障注入。 |
 | E1-c 候选核对 · 5 号 | [#13](https://github.com/k0mondor/SE-Testing-Lab/issues/13) · `7f7aeaa`、`4d69ddc`、`fc26ec5` | [报告](E1-c/20261216-candidate/report.md)、[命令](E1-c/20261216-candidate/evidence/commands.md)、[清单](E1-c/20261216-candidate/evidence/SHA256SUMS.txt) | 7 组测试 60 项通过，含 6 项模拟页面测试。另测 Java 客户端在 5,001 毫秒超时。未在本机执行真实账号全链路。 |
+| E1-c 控制台就绪 · 5 号 VanadisssSSS | [#28](https://github.com/k0mondor/SE-Testing-Lab/issues/28) · [#29](https://github.com/k0mondor/SE-Testing-Lab/issues/29) · `c049f1f` | [报告](E1-c/20261218-readiness/report.md)、[命令](E1-c/20261218-readiness/evidence/commands.md)、[清单](E1-c/20261218-readiness/evidence/SHA256SUMS.txt) | 浏览器隔离复现并核对两种初始化状态。已对照启动顺序，未作真实数据库卷恢复验收。 |
 
 5 号早期采集基于 `6571b22` 加本地变更。正式服务复验在已同步 `c27f9ad` 的 `01f57e9` 执行。其他成员的结论以所列提交的报告为准。
 
@@ -31,8 +32,8 @@
 | G0 v1 · 组长 | [需求](../../docs/requirements.md)、[架构](../../docs/architecture.md) | #15 已合并。按 R01–R08 逐项补齐集成证据。 |
 | B1 集成 · 2 号 | [Issue #8](https://github.com/k0mondor/SE-Testing-Lab/issues/8) | 与前端、部署、系统测试共用同一候选版本，复验真实角色与错误映射。 |
 | U1-b 复测 · 3 号 | [#20](https://github.com/k0mondor/SE-Testing-Lab/issues/20) · [PR #21](https://github.com/k0mondor/SE-Testing-Lab/pull/21) | 结合 #10 第二轮修订复验角色切换、固定算例、异常提示、清空和重试。 |
-| T1-a / T1-b · 4 号 | [Issue #9](https://github.com/k0mondor/SE-Testing-Lab/issues/9) | 补齐 7 个校验条目的历史版本或新清单，继续正式业务回归和缺陷复测。 |
-| E1-c 后续 · 5 号 | [#13](https://github.com/k0mondor/SE-Testing-Lab/issues/13) · [#19 复审](https://github.com/k0mondor/SE-Testing-Lab/pull/19#pullrequestreview-6354643791) | 锁定相同版本复验真实账号、权限与页面。单副本和多副本分开记录可用性、消息连续性、数据一致性和恢复时间，区分容器重启与实际切换。 |
+| T1-a / T1-b · 4 号 | [#16](https://github.com/k0mondor/SE-Testing-Lab/pull/16) · `d92c279` | [本轮快照核对](E1-c/20261218-readiness/evidence/commands.md#manifests)为 64/73，1 项缺失、8 项摘要不同，待作者说明历史快照或补清单。 |
+| E1-c 后续 · 5 号 | [#13](https://github.com/k0mondor/SE-Testing-Lab/issues/13) · [#30](https://github.com/k0mondor/SE-Testing-Lab/issues/30) | 在统一部署下复核原账号和求解。记录网关 TLS 日志、停服后的连接类型、耗时及恢复结果。 |
 
 作者按[采集规范](../README.md)提供提交或 PR、可见的四角色交接记录、命令及两路输出、退出码、运行报告和脱敏副本位置及 SHA-256。缺失项由原作者说明。阶段度量和评审由组长汇总。
 

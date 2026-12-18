@@ -76,12 +76,20 @@ pwsh -File deploy/environment.ps1 up
 pwsh -File deploy/environment.ps1 check
 ```
 
-- 控制台：http://127.0.0.1:28100
-- 核心API：http://127.0.0.1:28280
-- 初始化接口：/api/noauth/setup/state
-- ACCOUNT_REQUIRED：在页面创建自己的管理员账号；READY：可登录。
+- 控制台 http://127.0.0.1:28100
+- Core http://127.0.0.1:28280
+- 两个入口都应从 `/api/noauth/setup/state` 返回 HTTP 200 和 JSON。首次安装返回 `ACCOUNT_REQUIRED` 时按页面引导创建管理员，`READY` 表示可以登录。
 
-首次前端预热可能较慢；check超时可先看日志，不要反复重建。首次启动验证已确认前后端接口HTTP200，当前用户也已进入首页；完整功能回归尚未完成。
+Compose 在 console 中显式设置 `VITE_GLOB_API_URL=/api`。浏览器向同源的 `/api` 请求，Vite 再转发至 `http://core:28280`。从旧版本升级请运行下方的 `up`，以应用新容器配置。只重启旧容器不会更新环境变量。若登录跳到初始化页，请先在浏览器网络面板检查实际请求路径和 Content-Type。无前缀的 `/noauth/setup/state` 即使返回 200，也可能只是 HTML。
+
+`up` 先启动 core，确认状态后才启动 console，并等待代理返回相同状态。`check` 仅查询，分别打印每个入口的尝试次数、阶段耗时和最后状态。两者均接受 `-ReadyTimeoutSec`，每阶段默认最多等待 120 秒，允许 1 至 900 秒。每次 HTTP 请求最多 6 秒，失败后约 1 秒再试。两个阶段分别计时，不包含 Docker 命令执行时间。超时以非零状态退出，不会自动初始化或删除数据。该检查覆盖 API 就绪状态，登录、求解与页面仍须另验。
+
+### 保留数据卷的恢复步骤
+
+1. 记录当前提交和测试账号角色。确认已有环境已完成初始化，并按下文单独启动仿真服务。保存一次成功运行编号和结果。不要记录密码或令牌。
+2. 用 `pwsh -File deploy/environment.ps1 stop` 停止 core 与 console。基础服务继续运行。执行 `pwsh -File deploy/environment.ps1 up`，再执行 `pwsh -File deploy/environment.ps1 check`。已建号的环境应从两处读到 `READY`。若出现 `ACCOUNT_REQUIRED`，先检查数据库和卷是否指向原环境，暂停建号。
+3. 若超时，用 `docker compose -f deploy/compose.core.yml logs --since 10m --timestamps core console` 在本机查看时间线，分享前先脱敏。Core 未就绪时先检查数据库、依赖及服务日志。若只有代理超时且配置已更新，可单独执行 `docker compose -f deploy/compose.core.yml restart console`，再执行 `pwsh -File deploy/environment.ps1 check -ReadyTimeoutSec 90`。不要运行 `initialize`、`reset` 或 `down -v`。
+4. 用原测试账号重新登录，核对菜单与权限，运行两次固定算例，确认编号不同且数值符合容差。对照同时启动时，仅在隔离测试环境停止应用后使用 `docker compose -f deploy/compose.core.yml up -d core console`。记录统一起点、两个地址首次返回有效 JSON 的时间、重试次数和错误。外部网关扩展仓库 TLS 同步错误单列，结合登录与求解结果判断实际影响。
 
 ## 已有环境日常使用
 
