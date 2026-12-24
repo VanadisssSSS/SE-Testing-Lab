@@ -1,0 +1,7 @@
+lead session-ec81a576-6b54-48eb-a4cf-84ec13a4c267 preset=project-manager parent=None
+requirements b8a07ad8-3dbf-4d3e-a6f2-bb44737625d0 preset=requirements-analyst parent=session-ec81a576-6b54-48eb-a4cf-84ec13a4c267
+requirements selected=requirements-analyst
+developer ec27e818-4cd1-4805-b51d-93b46ce10e34 preset=developer parent=session-ec81a576-6b54-48eb-a4cf-84ec13a4c267
+developer selected=developer
+tester 6fdbce7b-2054-460e-9217-3c7929187d1d preset=test-engineer parent=session-ec81a576-6b54-48eb-a4cf-84ec13a4c267
+tester selected=test-engineer

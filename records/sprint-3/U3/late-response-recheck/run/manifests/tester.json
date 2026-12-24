@@ -1,0 +1,6 @@
+[
+  "$WORKSPACE/app/script/test/ui/simulation-history-late-response.mjs",
+  "$WORKSPACE/records/sprint-3/U3/late-response-recheck/observations/observations.json",
+  "$WORKSPACE/records/sprint-3/U3/late-response-recheck/observations/normal.png",
+  "$WORKSPACE/records/sprint-3/U3/late-response-recheck/observations/out-of-order.png"
+]

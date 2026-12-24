@@ -1,0 +1,36 @@
+{
+  "stage": "ready-for-human",
+  "mode": "regression",
+  "workspace": "$WORKSPACE",
+  "tests": "app/script/test/ui",
+  "command": [
+    "node",
+    "app/script/test/ui/simulation-history-late-response.mjs"
+  ],
+  "timeout": 120,
+  "retries": 0,
+  "runs": 1,
+  "evidence": "$WORKSPACE/records/sprint-3/U3/late-response-recheck/run",
+  "deliveries": {
+    "requirements": {
+      "$WORKSPACE/records/sprint-3/U3/late-response/requirements.md": "fc1863db9f1a141e622653afcf33bf2f20875d32014297f1d1a18a5c3c96ab5b"
+    },
+    "tester": {
+      "$WORKSPACE/app/script/test/ui/simulation-history-late-response.mjs": "d980c3e714236c8753491fb82af17ae95a22156a743d1efc13be3d0d9f94d7e8",
+      "$WORKSPACE/records/sprint-3/U3/late-response-recheck/observations/observations.json": "b611ab7bf98f1e3e9df92db23aaa2fef85018e9f0d273ef1c454bdb34e119fd9",
+      "$WORKSPACE/records/sprint-3/U3/late-response-recheck/observations/normal.png": "d6cdaf37eaf29240f1b5184d3548bdebbb1788e108a4ee6ecbc2e1e38f705c64",
+      "$WORKSPACE/records/sprint-3/U3/late-response-recheck/observations/out-of-order.png": "0c4391e70142669844fba357b4a4780c4ab41f2e812c8f0da6617ff8aeeb2487"
+    },
+    "developer": {
+      "$WORKSPACE/records/sprint-3/U3/late-response/developer.md": "b38d511376dd964f767ad073bc25ecdb0117dc9856a11d8ea86d1f7169ab6f2e",
+      "$WORKSPACE/records/sprint-3/U3/late-response/fixture/check-output.txt": "842122b2df8ad50d2029c15c1635d3971fe858164148895daf66b947f5da3391"
+    }
+  },
+  "test_hashes": {
+    "reports.spec.mjs": "42dd4ae6a827bbb0d85e71d667076ac79827e0322ac9907ba72247d484112c98",
+    "simulation-history-late-response.mjs": "d980c3e714236c8753491fb82af17ae95a22156a743d1efc13be3d0d9f94d7e8",
+    "simulation-history-live.mjs": "565562318f124df19713613186d31b261a2d8d58475ce731997b57ca905bcb09",
+    "simulation-multicase-live.mjs": "5ad07279c91955919ef6e721d1586f4686df16dda9685fe214c42db69b6105e6"
+  },
+  "finalized": true
+}
